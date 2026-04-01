@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chem-OS: Chemical Bonding</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@700&family=Roboto:wght@400;700&family=JetBrains+Mono&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root {
+            --ceramic: #F3E7D8;
+            --blush: #F8B3CC;
+            --yolk: #F3A732;
+            --lime: #C7B65D;
+            --diner: #ED583F;
+        }
+
+        body {
+            background-color: var(--ceramic);
+            background-image: 
+                linear-gradient(var(--blush) 1px, transparent 1px),
+                linear-gradient(90deg, var(--blush) 1px, transparent 1px);
+            background-size: 40px 40px;
+            font-family: 'Roboto', sans-serif;
+            font-size: 18px;
+            overflow: hidden;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .chem-l { font-family: 'Times New Roman', Times, serif; font-style: italic; }
+
+        .y2k-window {
+            background: white;
+            border: 3px solid black;
+            box-shadow: 6px 6px 0px rgba(0,0,0,0.2);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .y2k-header {
+            background: var(--blush);
+            border-bottom: 3px solid black;
+            padding: 12px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .y2k-title {
+            font-family: 'Comfortaa', cursive;
+            font-size: 1.2rem;
+            color: black;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .chunky-button {
+            border: 3px solid black;
+            height: 48px;
+            padding: 0 20px;
+            font-weight: bold;
+            box-shadow: 4px 4px 0px black;
+            transition: all 0.1s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            user-select: none;
+            white-space: nowrap;
+            font-size: 0.95rem;
+            color: black !important;
+            background: var(--diner);
+        }
+
+        .chunky-button:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0px black; }
+        .chunky-button.active { background: var(--lime) !important; transform: translate(2px, 2px); box-shadow: 2px 2px 0px black; }
+        
+        .quiz-option-btn { background-color: var(--lime) !important; color: black !important; }
+
+        .tab-btn {
+            flex: 1;
+            padding: 16px;
+            font-weight: bold;
+            font-size: 0.9rem;
+            border-right: 2px solid black;
+            background: var(--diner);
+            color: white;
+            transition: all 0.2s;
+            text-transform: uppercase;
+        }
+
+        .tab-btn.active { background-color: white !important; color: black; border-bottom: none; }
+
+        .stage-view {
+            background: #fff;
+            border: 3px solid black;
+            border-radius: 4px;
+            position: relative;
+            overflow: hidden;
+            background-image: linear-gradient(#f0f0f0 1px, transparent 1px), linear-gradient(90deg, #f0f0f0 1px, transparent 1px);
+            background-size: 30px 30px;
+        }
+
+        .atom-wrapper { position: relative; display: flex; align-items: center; justify-content: center; }
+
+        .ion-bracket-container { position: absolute; height: 100%; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+        .ion-bracket { width: 15px; height: 100%; border: 3px solid black; }
+        .bracket-left { border-right: none; margin-right: 22px; }
+        .bracket-right { border-left: none; margin-left: 22px; }
+        .charge-display { position: absolute; top: -15px; right: -30px; font-weight: 900; font-size: 1.5rem; }
+
+        .shell { border: 1px solid #ccc; border-radius: 50%; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); }
+        .nucleus-text { font-weight: bold; font-size: 1.5rem; z-index: 10; color: #333; }
+        
+        .electron {
+            width: 12px; height: 12px; border-radius: 50%; position: absolute; z-index: 20; border: 1px solid black;
+            transition: all 0.2s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+        }
+        .electron-dot { background: #333; }
+        .electron-cross { 
+            background: var(--diner); clip-path: polygon(20% 0%, 0% 20%, 30% 50%, 0% 80%, 20% 100%, 50% 70%, 80% 100%, 100% 80%, 70% 50%, 100% 20%, 80% 0%, 50% 30%); border: none;
+        }
+
+        .metallic-cation {
+            width: 65px; height: 65px; background: #eee; border: 2px solid black; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 1.2rem; margin: -1px;
+            position: relative;
+            z-index: 5;
+        }
+
+        .delocalised-electron {
+            width: 10px; height: 10px; background: var(--diner); border: 1px solid black; border-radius: 50%;
+            position: absolute; z-index: 10;
+        }
+
+        .ionic-stage-col { display: flex; flex-direction: column; align-items: center; gap: 40px; padding: 20px; overflow-y: auto; max-height: 100%; }
+
+        #alert-overlay {
+            display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 9000;
+            align-items: center; justify-content: center;
+        }
+
+        #assistant-hand {
+            position: fixed; pointer-events: none; z-index: 9999; display: none;
+            transition: all 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .hint-bubble {
+            position: absolute; left: 50px; top: 20px; width: 280px; background: var(--yolk); border: 3px solid black;
+            padding: 18px; box-shadow: 6px 6px 0px rgba(0,0,0,0.2); font-size: 1.05rem; font-weight: bold; font-family: 'Comfortaa', cursive;
+        }
+
+        .success-item {
+            display: flex; gap: 14px; padding: 14px; border-bottom: 1px solid rgba(0,0,0,0.05); font-size: 0.85rem; line-height: 1.4;
+        }
+        .success-checkbox {
+            width: 22px; height: 22px; border: 2.5px solid black; flex-shrink: 0; cursor: pointer; display: flex; align-items: center; justify-content: center; background: white;
+        }
+        .success-checkbox.checked { background: var(--lime); }
+
+        .formula-display-subscript {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.1rem;
+            font-weight: bold;
+        }
+
+        /* Covalent Stamp Bar */
+        .stamp-bar {
+            position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%);
+            display: flex; gap: 20px; background: #fff; border: 2px solid black; padding: 10px 30px;
+            box-shadow: 4px 4px 0 black; z-index: 100;
+        }
+        .stamp-item {
+            display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer;
+            padding: 5px 10px; border: 2px solid transparent;
+        }
+        .stamp-item.active { border-color: var(--diner); background: #fff5f5; border-radius: 4px; }
+        .stamp-label { font-size: 10px; font-weight: bold; text-transform: uppercase; }
+
+        .stamp-cursor-dot { cursor: url("data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTIiIGhlaWdodD0iMTIiIHZpZXdCb3g9IjAgMCAxMiAxMiIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48Y2lyY2xlIGN4PSI2IiBjeT0iNiIgcj0iNS41IiBmaWxsPSIjMzMzIiBzdHJva2U9ImJsYWNrIi8+PC9zdmc+"), auto; }
+        .stamp-cursor-cross { cursor: url("data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTIiIGhlaWdodD0iMTIiIHZpZXdCb3g9IjAgMCAxMiAxMiIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cGF0aCBkPSJNMCAyTDIgMEw2IDRMMTAgMEwxMiAyTDggNkwxMiAxMEwxMCAxMkw2IDhMMiAxMkwwIDEwTDQgNkwwIDJaIiBmaWxsPSIjRUQ1ODNGIi8+PC9zdmc+"), auto; }
+    </style>
+</head>
+<body>
+
+    <div class="fixed top-6 left-6 flex flex-col gap-6">
+        <div class="flex flex-col items-center gap-1 cursor-pointer group" onclick="location.reload()">
+            <div class="w-16 h-16 bg-white border-3 border-black flex items-center justify-center shadow-[4px_4px_0_black] group-active:translate-y-1">
+                <i data-lucide="home" size="32"></i>
+            </div>
+            <span class="text-[11px] font-bold bg-white px-2 border border-black">Desktop</span>
+        </div>
+        <div class="flex flex-col items-center gap-1 cursor-pointer group" onclick="triggerAssistant()">
+            <div class="w-16 h-16 bg-white border-3 border-black flex items-center justify-center shadow-[4px_4px_0_black] group-active:translate-y-1">
+                <i data-lucide="help-circle" size="32"></i>
+            </div>
+            <span class="text-[11px] font-bold bg-white px-2 border border-black">Get_Hint</span>
+        </div>
+    </div>
+
+    <div id="assistant-hand">
+        <i data-lucide="mouse-pointer-2" class="fill-white stroke-black" size="44"></i>
+        <div class="hint-bubble" id="hint-text">Let's explore!</div>
+    </div>
+
+    <div class="y2k-window w-[1150px] absolute left-32 top-6 h-[750px]">
+        <div class="y2k-header">
+            <div class="y2k-title">Chem-OS: Chemical Bonding</div>
+            <div class="flex gap-2">
+                <div class="w-7 h-7 bg-white border-2 border-black flex items-center justify-center font-bold text-xs cursor-help">?</div>
+                <div class="w-7 h-7 bg-diner border-2 border-black"></div>
+            </div>
+        </div>
+
+        <div class="flex border-b-3 border-black bg-gray-100">
+            <button onclick="changeTab(1)" id="tab-1" class="tab-btn active">1. Ions</button>
+            <button onclick="changeTab(2)" id="tab-2" class="tab-btn">2. Ionic Bonding</button>
+            <button onclick="changeTab(3)" id="tab-3" class="tab-btn">3. Covalent Bonding</button>
+            <button onclick="changeTab(4)" id="tab-4" class="tab-btn">4. Metallic Bonding</button>
+            <button onclick="changeTab(5)" id="tab-5" class="tab-btn">5. AfL Quiz</button>
+        </div>
+
+        <div class="flex flex-1 h-[calc(100%-112px)] overflow-hidden">
+            <div class="flex-[3] p-4 flex flex-col gap-4">
+                <div id="stage" class="stage-view flex-1 flex flex-col items-center justify-center relative"></div>
+                <div id="controls-panel" class="bg-slate-50 border-3 border-black p-4 min-h-[140px] flex flex-col justify-center"></div>
+            </div>
+
+            <div id="sidebar" class="flex-1 border-l-3 border-black flex flex-col">
+                <div class="flex-[1.2] flex flex-col">
+                    <div class="bg-lime p-3 border-b-3 border-black font-bold text-xs flex justify-between uppercase">
+                        <span>Data Context</span>
+                        <i data-lucide="database" size="14"></i>
+                    </div>
+                    <div class="p-4 flex-1 text-sm overflow-y-auto" id="data-display"></div>
+                </div>
+                <div id="success-sidebar" class="flex-1 flex flex-col border-t-3 border-black">
+                    <div class="bg-yolk p-3 border-b-3 border-black font-bold text-xs uppercase">Success Criteria</div>
+                    <div class="overflow-y-auto bg-[#FFFBEB] flex-1" id="success-list"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="alert-overlay">
+        <div class="y2k-window w-[450px] p-8 text-center">
+            <div id="modal-icon" class="flex justify-center mb-6"></div>
+            <h3 id="alert-title" class="font-bold text-2xl mb-3">Message</h3>
+            <div id="alert-msg" class="mb-8 italic text-gray-600 leading-relaxed"></div>
+            <button onclick="closeAlert()" class="chunky-button mx-auto">Continue</button>
+        </div>
+    </div>
+
+    <script>
+        let currentTab = 1;
+        const atoms = {
+            Li: { symbol: 'Li', shells: [2, 1], name: 'Lithium', type: 'metal' },
+            Na: { symbol: 'Na', shells: [2, 8, 1], name: 'Sodium', type: 'metal' },
+            K: { symbol: 'K', shells: [2, 8, 8, 1], name: 'Potassium', type: 'metal' },
+            Ca: { symbol: 'Ca', shells: [2, 8, 8, 2], name: 'Calcium', type: 'metal' },
+            Mg: { symbol: 'Mg', shells: [2, 8, 2], name: 'Magnesium', type: 'metal' },
+            Al: { symbol: 'Al', shells: [2, 8, 3], name: 'Aluminium', type: 'metal' },
+            N: { symbol: 'N', shells: [2, 5], name: 'Nitrogen', type: 'non-metal', ionName: 'Nitride' },
+            O: { symbol: 'O', shells: [2, 6], name: 'Oxygen', type: 'non-metal', ionName: 'Oxide' },
+            F: { symbol: 'F', shells: [2, 7], name: 'Fluorine', type: 'non-metal', ionName: 'Fluoride' },
+            Cl: { symbol: 'Cl', shells: [2, 8, 7], name: 'Chlorine', type: 'non-metal', ionName: 'Chloride' },
+            S: { symbol: 'S', shells: [2, 8, 6], name: 'Sulfur', type: 'non-metal', ionName: 'Sulfide' },
+            H: { symbol: 'H', shells: [1], name: 'Hydrogen', type: 'non-metal' },
+            C: { symbol: 'C', shells: [2, 4], name: 'Carbon', type: 'non-metal' }
+        };
+
+        const ionicExamples = [
+            { id: 'nacl', name: 'Sodium Chloride', metal: 'Na', nonMetal: 'Cl', formula: 'NaCl' },
+            { id: 'mgf2', name: 'Magnesium Fluoride', metal: 'Mg', nonMetal: 'F', formula: 'MgF2' },
+            { id: 'li2s', name: 'Lithium Sulfide', metal: 'Li', nonMetal: 'S', formula: 'Li2S' },
+            { id: 'cao', name: 'Calcium Oxide', metal: 'Ca', nonMetal: 'O', formula: 'CaO' },
+            { id: 'alf3', name: 'Aluminium Fluoride', metal: 'Al', nonMetal: 'F', formula: 'AlF3' },
+            { id: 'k3n', name: 'Potassium Nitride', metal: 'K', nonMetal: 'N', formula: 'K3N' }
+        ];
+
+        const covalentExamples = [
+            { id: 'h2', name: 'Hydrogen', formula: 'H2', components: [{symbol:'H', count: 2, pos: [{x:-42,y:0},{x:42,y:0}], shared: 1}], targetShared: 2, sharedSlots: [{x:0,y:-8,t:'dot'},{x:0,y:8,t:'cross'}] },
+            { id: 'cl2', name: 'Chlorine', formula: 'Cl2', components: [{symbol:'Cl', count: 2, pos: [{x:-72,y:0},{x:72,y:0}], shared: 1}], targetShared: 2, sharedSlots: [{x:0,y:-8,t:'dot'},{x:0,y:8,t:'cross'}] },
+            { id: 'o2', name: 'Oxygen', formula: 'O2', components: [{symbol:'O', count: 2, pos: [{x:-75,y:0},{x:75,y:0}], shared: 2}], targetShared: 4, sharedSlots: [{x:0,y:-16,t:'dot'},{x:0,y:16,t:'cross'},{x:0,y:-6,t:'dot'},{x:0,y:6,t:'cross'}] },
+            { id: 'n2', name: 'Nitrogen', formula: 'N2', components: [{symbol:'N', count: 2, pos: [{x:-75,y:0},{x:75,y:0}], shared: 3}], targetShared: 6, sharedSlots: [{x:0,y:-18,t:'dot'},{x:0,y:18,t:'cross'},{x:0,y:-6,t:'dot'},{x:0,y:6,t:'cross'},{x:0,y:30,t:'dot'},{x:0,y:-30,t:'cross'}] },
+            { id: 'h2o', name: 'Water', formula: 'H2O', components: [{symbol:'O', count:1, pos:[{x:0,y:15}], shared: 2}, {symbol:'H', count:2, pos:[{x:-70,y:-35},{x:70,y:-35}], shared: 1}], targetShared: 4 },
+            { id: 'co2', name: 'Carbon Dioxide', formula: 'CO2', components: [{symbol:'C', count:1, pos:[{x:0,y:0}], shared: 4}, {symbol:'O', count:2, pos:[{x:-95,y:0},{x:95,y:0}], shared: 2}], targetShared: 8 },
+            { id: 'nh3', name: 'Ammonia', formula: 'NH3', components: [{symbol:'N', count:1, pos:[{x:0,y:20}], shared: 3}, {symbol:'H', count:3, pos:[{x:-82,y:40},{x:82,y:40},{x:0,y:-65}], shared: 1}], targetShared: 6 },
+            { id: 'ch4', name: 'Methane', formula: 'CH4', components: [{symbol:'C', count:1, pos:[{x:0,y:0}], shared: 4}, {symbol:'H', count:4, pos:[{x:-85,y:0},{x:85,y:0},{x:0,y:-85},{x:0,y:85}], shared: 1}], targetShared: 8 }
+        ];
+
+        const quizQuestions = [
+            { q: "Which process describes the formation of a Magnesium ion (Mg²⁺)?", a: ["Magnesium gains 2 electrons", "Magnesium loses 2 electrons", "Magnesium loses 2 protons"], correct: 1 },
+            { q: "What is the correct name for the ion formed from Nitrogen?", a: ["Nitrogenide ion", "Nitride ion", "Nitrate ion"], correct: 1 },
+            { q: "What type of bond forms when a metal atom transfers electrons to a non-metal atom?", a: ["Covalent bond", "Metallic bond", "Ionic bond"], correct: 2 },
+            { q: "What is the chemical formula for the compound formed between Aluminium ions (Al³⁺) and Chloride ions (Cl⁻)?", a: ["AlCl", "AlCl₂", "AlCl₃"], correct: 2 },
+            { q: "How many pairs of electrons are shared in a double covalent bond?", a: ["One pair", "Two pairs", "Three pairs"], correct: 1 },
+            { q: "Covalent bonds occur between which types of atoms?", a: ["Two metal atoms", "A metal and a non-metal", "Two non-metal atoms"], correct: 2 }
+        ];
+
+        const successCriteriaMap = {
+            1: ["I can describe how ions form by the loss or gain of electrons.", "I know that ions usually end up with the electronic configuration of a noble gas."],
+            2: ["I can draw ‘dot-and-cross’ diagrams to show the formation of ionic bonds.", "I can write the chemical formula for simple ionic compounds."],
+            3: ["I can describe the formation of a covalent bond as the sharing of a pair of electrons."],
+            4: ["I can describe metals as a lattice of positive ions surrounded by a ‘sea’ of delocalised electrons."],
+            5: []
+        };
+
+        let ionState = { atom: 'Na', valence: 1, charge: 0, ionNameInput: "" };
+        let ionicSim = { example: ionicExamples[0], metals: [], nonMetals: [], draggedElectron: null };
+        let covalentSim = { example: covalentExamples[0], step: 1, currentStamp: null, placedElectrons: [], step1AtomIdx: 0 };
+        let quizIdx = 0; let quizScore = 0;
+
+        function formatChem(t) { 
+            if (!t) return "";
+            // Special regex to avoid matching inside words like "Aluminium"
+            return t.replace(/Al(?![a-z])/g, 'A<span class="chem-l">l</span>')
+                    .replace(/Cl(?![a-z])/g, 'C<span class="chem-l">l</span>')
+                    .replace(/(\d+)/g, '<sub>$1</sub>'); 
+        }
+
+        function init() { lucide.createIcons(); changeTab(1); }
+
+        function changeTab(num) {
+            currentTab = num;
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(`tab-${num}`).classList.add('active');
+            updateSuccessCriteria(num);
+            loadStage();
+        }
+
+        function updateSuccessCriteria(num) {
+            const list = document.getElementById('success-list');
+            list.innerHTML = '';
+            (successCriteriaMap[num] || []).forEach(text => {
+                const item = document.createElement('div');
+                item.className = 'success-item';
+                item.innerHTML = `<div class="success-checkbox" onclick="this.classList.toggle('checked')"><i data-lucide="check" class="text-white" size="14"></i></div><span>${text}</span>`;
+                list.appendChild(item);
+            });
+            lucide.createIcons();
+        }
+
+        function loadStage() {
+            const stage = document.getElementById('stage'), controls = document.getElementById('controls-panel');
+            stage.innerHTML = ''; controls.innerHTML = ''; stage.className = "stage-view flex-1 flex flex-col items-center justify-center relative";
+            if (currentTab === 1) loadIonFormation();
+            else if (currentTab === 2) loadIonicBonding();
+            else if (currentTab === 3) loadCovalentBonding();
+            else if (currentTab === 4) loadMetallicBonding();
+            else if (currentTab === 5) loadQuiz();
+        }
+
+        function loadIonFormation() {
+            const atom = atoms[ionState.atom];
+            document.getElementById('data-display').innerHTML = `<p><b>Metals:</b> Lose electrons to form positive cations.</p><p><b>Non-metals:</b> Gain electrons to form negative anions.</p>`;
+            const radii = [60, 110, 160, 210];
+            const maxRadius = (ionState.valence > 0 || atom.shells.length === 1) ? radii[atom.shells.length-1] : radii[atom.shells.length-2];
+            const size = maxRadius + 40;
+            document.getElementById('stage').innerHTML = `<div class="absolute top-4 flex justify-center w-full gap-2 z-30">${Object.keys(atoms).filter(k=>!['H','C'].includes(k)).map(s=>`<button onclick="selectIonAtom('${s}')" class="chunky-button !h-10 !px-4 text-xs ${ionState.atom === s ? 'active' : 'bg-white'}">${formatChem(s)}</button>`).join('')}</div><div class="atom-wrapper" style="width: ${size}px; height: ${size}px;">${ionState.charge !== 0 ? `<div class="ion-bracket-container" style="width:100%;height:100%;"><div class="ion-bracket bracket-left"></div><div class="flex-grow"></div><div class="ion-bracket bracket-right"></div><div class="charge-display">${renderChargeVal(ionState.charge)}</div></div>` : ''}<div class="nucleus-text">${formatChem(atom.symbol)}</div>${renderPairedShellsTab1(atom, ionState.valence)}</div><div class="absolute bottom-4 left-0 w-full text-center font-bold pointer-events-none"><div class="text-xl uppercase">${atom.name} ${ionState.charge === 0 ? 'Atom' : 'Ion'}</div><div class="text-diner font-mono mt-1">Configuration: ${renderConfig(atom, ionState.valence)}</div></div><button onclick="checkIonDiagram()" class="chunky-button !bg-lime absolute bottom-4 right-4 !h-10 !px-4 text-sm">Check Diagram</button>`;
+            document.getElementById('controls-panel').innerHTML = `<div class="flex gap-4 items-end justify-center"><div class="flex flex-col items-center"><span class="text-[10px] font-bold uppercase mb-1">Electrons</span><div class="flex gap-1"><button onclick="changeIonElectrons(-1)" class="chunky-button !h-10">-</button><button onclick="changeIonElectrons(1)" class="chunky-button !h-10">+</button></div></div><div class="flex flex-col items-center"><span class="text-[10px] font-bold uppercase mb-1">Charge</span><div class="flex gap-1"><button onclick="changeIonCharge(-1)" class="chunky-button !h-10">-</button><button onclick="changeIonCharge(1)" class="chunky-button !h-10">+</button></div></div><div class="flex flex-col items-center"><span class="text-[10px] font-bold uppercase mb-1">Name of Ion</span><input type="text" id="ion-name-input" class="border-2 border-black p-2 w-48 text-center font-bold text-sm" placeholder="Type name..."></div><button onclick="checkIonName()" class="chunky-button">Check Name</button></div>`;
+            document.getElementById('ion-name-input').value = ionState.ionNameInput;
+        }
+
+        function renderPairedShellsTab1(atom, vOv) {
+            let html = ''; const radii = [60, 110, 160, 210], origV = atom.shells[atom.shells.length-1];
+            atom.shells.forEach((base, i) => {
+                const isV = i === atom.shells.length-1, count = isV ? vOv : base; if (count === 0 && isV) return;
+                html += `<div class="shell" style="width:${radii[i]}px;height:${radii[i]}px;"></div>`;
+                const dist = radii[i]/2;
+                if (i === 0) { if (count >= 1) html += renderElectronStatic(dist, -Math.PI/2, 'dot'); if (count >= 2) html += renderElectronStatic(dist, Math.PI/2, 'dot'); }
+                else { const angles = [-Math.PI/2, Math.PI/2, Math.PI, 0], off = 18 / radii[i];
+                    for (let j = 0; j < count; j++) { const type = (isV && atom.type === 'non-metal' && j >= origV) ? 'cross' : 'dot'; const aIdx = j % 4, angle = j >= 4 ? angles[aIdx] + off : angles[aIdx] - (count > 4 ? off : 0); html += renderElectronStatic(dist, angle, type); }
+                }
+            }); return html;
+        }
+
+        function renderElectronStatic(dist, angle, type) { return `<div class="electron electron-${type}" style="left:calc(50% + ${Math.cos(angle)*dist}px - 6px); top:calc(50% + ${Math.sin(angle)*dist}px - 6px);"></div>`; }
+        function selectIonAtom(s) { ionState.atom = s; ionState.valence = atoms[s].shells[atoms[s].shells.length-1]; ionState.charge = 0; ionState.ionNameInput = ""; loadIonFormation(); }
+        function changeIonElectrons(d) { ionState.valence = Math.max(0, Math.min(8, ionState.valence + d)); loadIonFormation(); }
+        function changeIonCharge(d) { ionState.charge = Math.max(-3, Math.min(3, ionState.charge + d)); loadIonFormation(); }
+        function renderChargeVal(c) { if (c === 0) return ""; const sign = c > 0 ? "+" : "-", abs = Math.abs(c); return abs === 1 ? sign : abs + sign; }
+        
+        function checkIonDiagram() {
+            const atom = atoms[ionState.atom], tVal = atom.type === 'metal' ? 0 : 8, tCh = atom.type === 'metal' ? atom.shells[atom.shells.length-1] : (atom.shells[atom.shells.length-1] - 8);
+            if (ionState.valence === tVal && ionState.charge === tCh) showAlert("Correct Diagram", `Well done! Correct for ${formatChem(atom.name)} ion.`, true);
+            else if (ionState.valence !== tVal) showAlert("Check Electrons", `Hint: Ions form when atoms lose or gain electrons to get a full outer shell (2 in first shell, 8 in second and third shells).`, false);
+            else showAlert("Check Charge", `Hint: When an atom loses electrons (+), gains (-).`, false);
+        }
+
+        function checkIonName() { 
+            const atom = atoms[ionState.atom], nIn = document.getElementById('ion-name-input').value.trim().toLowerCase(), tN = (atom.ionName || atom.name).toLowerCase() + " ion"; 
+            if (nIn === tN) showAlert("Correct Name", `Yes! ${formatChem(atom.name)} ion.`, true); 
+            else {
+                let hint = "Check spelling.";
+                if (atom.type === 'non-metal') hint = `Hint: Non-metal anions usually end with the suffix <b>'–ide'</b> (e.g., oxygen ion is called oxide).`;
+                showAlert("Naming Error", hint, false);
+            }
+        }
+
+        function loadIonicBonding() {
+            const stage = document.getElementById('stage'), controls = document.getElementById('controls-panel');
+            if (ionicSim.metals.length === 0) resetIonicSim(ionicSim.example.id);
+            stage.className = "stage-view flex-1 flex flex-row overflow-hidden relative";
+            stage.innerHTML = `<div class="flex-1 ionic-stage-col border-r-2 border-black/10 bg-slate-50/50"><div class="text-xs font-bold uppercase mb-2">METAL (${atoms[ionicSim.example.metal].name.toUpperCase()})</div><div id="metal-list" class="flex flex-col gap-8 w-full items-center"></div><button onclick="addIonicAtom('metal')" class="chunky-button !h-8 !px-2 text-[10px] bg-white">+ Add ${formatChem(ionicSim.example.metal)}</button></div><div class="flex-1 ionic-stage-col bg-slate-50/30"><div class="text-xs font-bold uppercase mb-2">NON-METAL (${atoms[ionicSim.example.nonMetal].name.toUpperCase()})</div><div id="nonmetal-list" class="flex flex-col gap-8 w-full items-center"></div><button onclick="addIonicAtom('nonmetal')" class="chunky-button !h-8 !px-2 text-[10px] bg-white">+ Add ${formatChem(ionicSim.example.nonMetal)}</button></div><button onclick="checkIonicFormation()" class="chunky-button !bg-lime absolute bottom-4 right-4 !h-10 !px-4 text-sm">Verify Formation</button>`;
+            renderIonicAtoms(); updateIonicData();
+            controls.innerHTML = `<div class="flex flex-col gap-4"><div class="flex justify-center gap-2">${ionicExamples.map(ex => `<button onclick="resetIonicSim('${ex.id}')" class="chunky-button !h-8 !px-2 text-[10px] ${ionicSim.example.id === ex.id ? 'active' : 'bg-white'}">${ex.name}</button>`).join('')}</div><div class="flex items-center justify-center gap-6 border-t-2 border-black/5 pt-4"><div class="flex items-center gap-2"><span class="text-xs font-bold uppercase">Chemical Formula:</span><input type="text" id="ionic-formula-input" onkeyup="syncFormulaDisplay(this)" class="border-2 border-black p-1 w-40 text-center font-bold" placeholder="e.g. NaCl"><div id="formula-preview" class="formula-display-subscript min-w-[60px] ml-2"></div></div><button onclick="checkFormulaString()" class="chunky-button bg-lime !h-10">Check Formula</button><button onclick="resetIonicSim(ionicSim.example.id)" class="chunky-button bg-gray-200 !h-10">Reset</button></div></div>`;
+        }
+
+        function syncFormulaDisplay(el) { document.getElementById('formula-preview').innerHTML = formatChem(el.value); }
+        function resetIonicSim(id) { const ex = ionicExamples.find(e => e.id === id); ionicSim.example = ex; ionicSim.metals = [{ id: Math.random(), symbol: ex.metal, valence: atoms[ex.metal].shells[atoms[ex.metal].shells.length-1], charge: 0 }]; ionicSim.nonMetals = [{ id: Math.random(), symbol: ex.nonMetal, valence: atoms[ex.nonMetal].shells[atoms[ex.nonMetal].shells.length-1], charge: 0, received: 0 }]; loadIonicBonding(); }
+        function addIonicAtom(t) { const ex = ionicSim.example; if (t === 'metal') ionicSim.metals.push({ id: Math.random(), symbol: ex.metal, valence: atoms[ex.metal].shells[atoms[ex.metal].shells.length-1], charge: 0 }); else ionicSim.nonMetals.push({ id: Math.random(), symbol: ex.nonMetal, valence: atoms[ex.nonMetal].shells[atoms[ex.nonMetal].shells.length-1], charge: 0, received: 0 }); renderIonicAtoms(); updateIonicData(); }
+        
+        function renderIonicAtoms() {
+            const mList = document.getElementById('metal-list'), nmList = document.getElementById('nonmetal-list'); mList.innerHTML = ''; nmList.innerHTML = '';
+            ionicSim.metals.forEach((m, idx) => {
+                const div = document.createElement('div'); div.className = "atom-wrapper"; div.style.width = "180px"; div.style.height = "180px";
+                div.innerHTML = `${m.charge !== 0 ? `<div class="ion-bracket-container" style="width:100%;height:100%;"><div class="ion-bracket bracket-left"></div><div class="flex-grow"></div><div class="ion-bracket bracket-right"></div><div class="charge-display">${renderChargeVal(m.charge)}</div></div>` : ''}<div class="nucleus-text">${formatChem(m.symbol)}</div>${renderPairedShellsTab2(atoms[m.symbol], m.valence, true, idx)}`;
+                const ctrl = document.createElement('div'); ctrl.className = "flex flex-col items-center mt-2 gap-1"; ctrl.innerHTML = `<div class="flex gap-1 items-center"><span class="text-[9px] font-black">CHARGE:</span><button onclick="changeIonicCharge('metal', ${idx}, -1)" class="w-5 h-5 border border-black text-xs font-bold">-</button><button onclick="changeIonicCharge('metal', ${idx}, 1)" class="w-5 h-5 border border-black text-xs font-bold">+</button></div>`;
+                mList.appendChild(div); mList.appendChild(ctrl);
+            });
+            ionicSim.nonMetals.forEach((nm, idx) => {
+                const div = document.createElement('div'); div.className = "atom-wrapper"; div.style.width = "180px"; div.style.height = "180px"; div.ondragover = (e) => e.preventDefault(); div.ondrop = (e) => handleElectronDrop(e, idx);
+                div.innerHTML = `${nm.charge !== 0 ? `<div class="ion-bracket-container" style="width:100%;height:100%;"><div class="ion-bracket bracket-left"></div><div class="flex-grow"></div><div class="ion-bracket bracket-right"></div><div class="charge-display" style="right: -32px">${renderChargeVal(nm.charge)}</div></div>` : ''}<div class="nucleus-text">${formatChem(nm.symbol)}</div>${renderPairedShellsTab2(atoms[nm.symbol], nm.valence, false, idx, nm.received)}`;
+                const ctrl = document.createElement('div'); ctrl.className = "flex flex-col items-center mt-2 gap-1"; ctrl.innerHTML = `<div class="flex gap-1 items-center"><span class="text-[9px] font-black">CHARGE:</span><button onclick="changeIonicCharge('nonmetal', ${idx}, -1)" class="w-5 h-5 border border-black text-xs font-bold">-</button><button onclick="changeIonicCharge('nonmetal', ${idx}, 1)" class="w-5 h-5 border border-black text-xs font-bold">+</button></div>`;
+                nmList.appendChild(div); nmList.appendChild(ctrl);
+            });
+        }
+
+        function renderPairedShellsTab2(atom, vOv, isM, idx, rec = 0) {
+            let html = ''; const radii = [45, 80, 115, 150];
+            atom.shells.forEach((base, i) => {
+                const isV = i === atom.shells.length-1, count = isV ? vOv : base; if (count === 0 && isV) return;
+                html += `<div class="shell" style="width:${radii[i]}px;height:${radii[i]}px;"></div>`;
+                const dist = radii[i]/2;
+                if (i === 0) { if (count >= 1) html += renderElectronStatic(dist, -Math.PI/2, isM ? 'dot' : 'cross'); if (count >= 2) html += renderElectronStatic(dist, Math.PI/2, isM ? 'dot' : 'cross'); }
+                else { const angles = [-Math.PI/2, Math.PI/2, Math.PI, 0], off = 18 / radii[i];
+                    for (let j = 0; j < count; j++) { let t = isM ? 'dot' : 'cross'; if (!isM) { const oNMC = isV ? (count - rec) : base; t = (j < oNMC) ? 'cross' : 'dot'; } const aIdx = j % 4, angle = j >= 4 ? angles[aIdx] + off : angles[aIdx] - (count > 4 ? off : 0), drag = (isM && isV) ? `draggable="true" ondragstart="handleElectronDragStart(event, ${idx})"` : ''; html += `<div class="electron electron-${t} ${isM && isV ? 'draggable-electron' : ''}" ${drag} style="left:calc(50% + ${Math.cos(angle)*dist}px - 6px); top:calc(50% + ${Math.sin(angle)*dist}px - 6px);"></div>`; }
+                }
+            }); return html;
+        }
+
+        function handleElectronDragStart(e, idx) { ionicSim.draggedElectron = { atomIdx: idx }; }
+        function handleElectronDrop(e, tIdx) { e.preventDefault(); if (!ionicSim.draggedElectron) return; const m = ionicSim.metals[ionicSim.draggedElectron.atomIdx], nm = ionicSim.nonMetals[tIdx]; if (m.valence > 0 && nm.valence < 8) { m.valence--; nm.valence++; nm.received++; renderIonicAtoms(); updateIonicData(); } }
+        function changeIonicCharge(t, idx, d) { const l = t === 'metal' ? ionicSim.metals : ionicSim.nonMetals; l[idx].charge = Math.max(-4, Math.min(4, l[idx].charge + d)); renderIonicAtoms(); updateIonicData(); }
+        
+        function updateIonicData() {
+            const dD = document.getElementById('data-display'), ex = ionicSim.example, tMV = ionicSim.metals.reduce((s, m) => s + m.valence, 0), nN = ionicSim.nonMetals.reduce((s, nm) => s + (8 - nm.valence), 0);
+            let s = tMV > 0 ? `<b>STEP 1:</b> Transfer dots to crosses.` : nN > 0 ? `<b>STEP 2:</b> Add more ${formatChem(ex.nonMetal)}.` : `<b>STEP 3:</b> Assign charges and verify.`;
+            dD.innerHTML = `<div class="flex flex-col gap-4"><p>${s}</p><div class="bg-white p-2 border border-black/10 text-xs"><div><b>${formatChem(ex.metal)} Config:</b> ${renderConfig(atoms[ex.metal], ionicSim.metals[0].valence)}</div><div><b>${formatChem(ex.nonMetal)} Config:</b> ${renderConfig(atoms[ex.nonMetal], ionicSim.nonMetals[0].valence)}</div></div></div>`;
+        }
+
+        function checkIonicFormation() {
+            const ex = ionicSim.example;
+            const tMV = ionicSim.metals.reduce((s, m) => s + m.valence, 0);
+            const nN = ionicSim.nonMetals.reduce((s, nm) => s + (8 - nm.valence), 0);
+            if (tMV > 0 || nN > 0) return showAlert("Incomplete", "Ensure all atoms have full outer shells.", false);
+            
+            const mCorrectCharge = atoms[ex.metal].shells[atoms[ex.metal].shells.length-1];
+            const nmCorrectCharge = atoms[ex.nonMetal].shells[atoms[ex.nonMetal].shells.length-1] - 8;
+            const chargesCorrect = ionicSim.metals.every(m => m.charge === mCorrectCharge) && ionicSim.nonMetals.every(nm => nm.charge === nmCorrectCharge);
+            if (!chargesCorrect) return showAlert("Charge Error", `Verify the charges. Metals lose electrons (+), non-metals gain (-). Check each ion individually!`, false);
+
+            showAlert("Formation Verified!", `The electron transfer and charges are perfect for ${formatChem(ex.name)}!`, true);
+        }
+
+        function checkFormulaString() { 
+            const ex = ionicSim.example, i = document.getElementById('ionic-formula-input').value.trim(); 
+            if (i === ex.formula) showAlert("Correct!", "Chemical formula is accurate.", true); 
+            else showAlert("Incorrect", "Check symbol casing and ion ratios.", false); 
+        }
+
+        function loadCovalentBonding() {
+            const stage = document.getElementById('stage'), controls = document.getElementById('controls-panel');
+            stage.className = "stage-view flex-1 flex flex-col items-center justify-center relative overflow-hidden";
+            renderCovalentStage();
+            controls.innerHTML = `<div class="flex flex-col gap-4"><div class="flex justify-center gap-3">${covalentExamples.map(ex => `<button onclick="selectCovalentExample('${ex.id}')" class="chunky-button !h-12 !px-6 text-sm ${covalentSim.example.id === ex.id ? 'active' : 'bg-white'}">${formatChem(ex.formula)}</button>`).join('')}</div><div class="flex items-center justify-center gap-6 border-t-2 border-black/5 pt-4"><button onclick="checkCovalentDiagram()" class="chunky-button bg-lime !h-10 px-8">Check Diagram</button><button onclick="selectCovalentExample(covalentSim.example.id)" class="chunky-button bg-gray-200 !h-10 px-8">Reset</button></div></div>`;
+            updateCovalentData();
+        }
+
+        function selectCovalentExample(id) {
+            const ex = covalentExamples.find(e => e.id === id);
+            covalentSim.example = ex; covalentSim.step = 1; covalentSim.placedElectrons = []; covalentSim.currentStamp = null; covalentSim.step1AtomIdx = 0;
+            renderCovalentStage(); updateCovalentData();
+        }
+
+        function renderCovalentStage() {
+            const stage = document.getElementById('stage'), ex = covalentSim.example;
+            stage.innerHTML = '';
+            
+            const prompt = document.createElement('div');
+            prompt.className = "absolute top-4 w-full flex flex-col items-center z-50 pointer-events-none";
+            const currentAtom = getStep1Atom();
+            const target = getStep1Target(currentAtom);
+
+            if (covalentSim.step === 1) {
+                prompt.innerHTML = `<div class="bg-white/95 border-2 border-black p-3 text-center shadow-md pointer-events-auto w-[80%]"><p class="text-sm font-bold mb-2">1. How many electron(s) does ${formatChem(currentAtom.symbol)} need to attain a noble gas electronic configuration?</p><div class="flex gap-2 justify-center"><input type="number" id="cov-step1-input" class="border-2 border-black w-16 text-center font-bold" placeholder="?"><button onclick="checkCovalentStep1()" class="chunky-button !h-8 !px-3 bg-lime text-xs">Verify</button></div></div>`;
+            } else {
+                let msg = "";
+                if (covalentSim.step === 2) msg = "2. Stamp electrons into the overlapped region(s).";
+                else if (covalentSim.step === 3) msg = "3. Add the remaining valence electrons into the outer shell.";
+                else msg = "4. Check if each atom has attained a noble gas configuration, then press 'Check Diagram'.";
+                prompt.innerHTML = `<div class="bg-white/95 border-2 border-black p-4 text-center shadow-md pointer-events-auto w-[80%] font-bold text-sm text-diner">${msg}</div>`;
+            }
+            stage.appendChild(prompt);
+
+            const skeleton = document.createElement('div');
+            skeleton.id = "covalent-skeleton";
+            skeleton.className = `relative w-full h-full flex items-center justify-center ${covalentSim.currentStamp ? 'stamp-cursor-' + covalentSim.currentStamp : ''}`;
+            skeleton.onclick = (e) => handleCovalentClick(e);
+            stage.appendChild(skeleton);
+
+            ex.components.forEach(comp => {
+                comp.pos.forEach((p) => {
+                    const atom = atoms[comp.symbol], sSize = atom.symbol === 'H' ? 120 : 180;
+                    const el = document.createElement('div');
+                    el.className = "atom-wrapper absolute pointer-events-none";
+                    el.style.left = `calc(50% + ${p.x}px - ${sSize/2}px)`;
+                    el.style.top = `calc(50% + ${p.y}px - ${sSize/2}px)`;
+                    el.style.width = sSize + 'px'; el.style.height = sSize + 'px';
+                    el.innerHTML = `<div class="shell" style="width:100%;height:100%;border:2.5px solid #222;background:rgba(255,255,255,0.02)"></div><div class="nucleus-text">${formatChem(atom.symbol)}</div>`;
+                    skeleton.appendChild(el);
+                });
+            });
+
+            covalentSim.placedElectrons.forEach(e => {
+                const el = document.createElement('div');
+                el.className = `electron electron-${e.type} absolute z-40 cursor-pointer pointer-events-auto`;
+                el.style.left = (e.x - 6) + 'px'; el.style.top = (e.y - 6) + 'px';
+                el.onclick = (ev) => { ev.stopPropagation(); covalentSim.placedElectrons = covalentSim.placedElectrons.filter(pe=>pe.id!==e.id); renderCovalentStage(); };
+                skeleton.appendChild(el);
+            });
+
+            if (covalentSim.step >= 2) {
+                const bar = document.createElement('div');
+                bar.className = "stamp-bar";
+                bar.innerHTML = `<div class="stamp-item ${covalentSim.currentStamp === 'dot' ? 'active' : ''}" onclick="toggleStamp('dot')"><div class="stamp-label">Dot Stamp</div><div class="electron electron-dot relative"></div></div><div class="stamp-item ${covalentSim.currentStamp === 'cross' ? 'active' : ''}" onclick="toggleStamp('cross')"><div class="stamp-label">Cross Stamp</div><div class="electron electron-cross relative"></div></div>`;
+                stage.appendChild(bar);
+            }
+        }
+
+        function toggleStamp(type) { covalentSim.currentStamp = (covalentSim.currentStamp === type) ? null : type; renderCovalentStage(); }
+
+        function handleCovalentClick(e) {
+            if (!covalentSim.currentStamp) return;
+            const rect = e.currentTarget.getBoundingClientRect();
+            const rawX = e.clientX - rect.left, rawY = e.clientY - rect.top;
+            const cx = rect.width/2, cy = rect.height/2;
+            
+            let bestX = rawX, bestY = rawY;
+            let minDist = 35;
+            const ex = covalentSim.example;
+
+            if (ex.sharedSlots) {
+                ex.sharedSlots.forEach(slot => {
+                    const sx = cx + slot.x, sy = cy + slot.y;
+                    const d = Math.sqrt(Math.pow(rawX - sx, 2) + Math.pow(rawY - sy, 2));
+                    if (d < minDist && !isSlotTaken(sx, sy)) { minDist = d; bestX = sx; bestY = sy; }
+                });
+            }
+
+            ex.components.forEach(comp => {
+                comp.pos.forEach(p => {
+                    const ax = cx + p.x, ay = cy + p.y;
+                    const rad = comp.symbol === 'H' ? 60 : 90;
+                    for (let angle = 0; angle < Math.PI * 2; angle += Math.PI/4) {
+                        const sx = ax + Math.cos(angle) * rad, sy = ay + Math.sin(angle) * rad;
+                        const d = Math.sqrt(Math.pow(rawX - sx, 2) + Math.pow(rawY - sy, 2));
+                        if (d < minDist && !isSlotTaken(sx, sy)) { minDist = d; bestX = sx; bestY = sy; }
+                    }
+                });
+            });
+
+            covalentSim.placedElectrons.push({ id: Math.random(), type: covalentSim.currentStamp, x: bestX, y: bestY });
+            
+            const totalInOverlap = covalentSim.placedElectrons.filter(pe => Math.sqrt(Math.pow(pe.x-cx,2) + Math.pow(pe.y-cy,2)) < 65).length;
+            if (covalentSim.step === 2 && totalInOverlap >= ex.targetShared) {
+                if (ex.id === 'h2') covalentSim.step = 4;
+                else covalentSim.step = 3;
+            } else if (covalentSim.step === 3 && covalentSim.placedElectrons.length >= getTotalValence()) {
+                covalentSim.step = 4;
+            }
+            renderCovalentStage();
+        }
+
+        function isSlotTaken(x, y) { return covalentSim.placedElectrons.some(e => Math.sqrt(Math.pow(e.x-x,2) + Math.pow(e.y-y,2)) < 10); }
+        function getStep1Atom() {
+            const ex = covalentSim.example, h = ex.components.find(c => c.symbol === 'H'), o = ex.components.find(c => c.symbol !== 'H');
+            if (h && covalentSim.step1AtomIdx === 0) return atoms['H'];
+            return atoms[o ? o.symbol : ex.components[0].symbol];
+        }
+        function getStep1Target(atom) { return atom.symbol === 'H' ? 1 : (8 - atom.shells.slice(-1)[0]); }
+
+        function checkCovalentStep1() {
+            const input = parseInt(document.getElementById('cov-step1-input').value), atom = getStep1Atom(), target = getStep1Target(atom);
+            if (input === target) {
+                const ex = covalentSim.example, hasSecond = ex.components.length > 1 && covalentSim.step1AtomIdx === 0;
+                if (hasSecond) { covalentSim.step1AtomIdx = 1; showAlert("Correct!", `Correct. ${formatChem(atom.symbol)} needs ${target} more electron(s). Now, how many does ${formatChem(getStep1Atom().symbol)} need?`, true); renderCovalentStage(); }
+                else { covalentSim.step = 2; showAlert("Step 1 Complete!", `Correct. ${formatChem(atom.symbol)} needs ${target} more electron(s). Now, stamp that amount into the overlapped region(s).`, true); renderCovalentStage(); }
+            } else showAlert("Try Again", `Look at the valence shell for ${formatChem(atom.symbol)}.`, false);
+        }
+
+        function getTotalValence() { return covalentSim.example.components.reduce((acc, c) => acc + (atoms[c.symbol].shells.slice(-1)[0] * c.count), 0); }
+
+        function updateCovalentData() {
+            const dD = document.getElementById('data-display'), ex = covalentSim.example;
+            let cfg = ""; ex.components.forEach(c => cfg += `<p>Configuration of ${formatChem(c.symbol)}: ${atoms[c.symbol].shells.join('.')}</p>`);
+            dD.innerHTML = `<div class="flex flex-col gap-3"><p><b>Covalent Bonding:</b> Non-metal elements share electrons to achieve a stable electronic configuration.</p><div class="bg-white p-2 border border-black/10 text-xs">${cfg}</div></div>`;
+        }
+
+        function checkCovalentDiagram() {
+            const ex = covalentSim.example, total = covalentSim.placedElectrons.length, target = getTotalValence();
+            if (total !== target) return showAlert("Electron Count", `You have placed ${total} electrons, but this molecule needs ${target} in total.`, false);
+            const rect = document.getElementById('covalent-skeleton').getBoundingClientRect();
+            const cx = rect.width/2, cy = rect.height/2;
+            const shared = covalentSim.placedElectrons.filter(pe => Math.sqrt(Math.pow(pe.x-cx,2) + Math.pow(pe.y-cy,2)) < 65).length;
+            if (shared >= ex.targetShared) showAlert("Perfect!", `Noble gas configuration attained for all atoms in ${formatChem(ex.formula)}!`, true);
+            else showAlert("Check Shared Area", "Ensure the correct number of shared pairs are in the overlapped regions.", false);
+        }
+
+        function loadMetallicBonding() {
+            const dD = document.getElementById('data-display'); 
+            dD.innerHTML = `
+                <div class="flex flex-col gap-3 leading-relaxed text-sm">
+                    <p>In the metal lattice, metal atoms lose their outer electrons and become positively-charged ions.</p>
+                    <p>The outer electrons no longer belong to any metal atom and are said to be delocalised.</p>
+                    <p>The metal lattice structure is described as a lattice of positive ions surrounded by a ‘sea of mobile electrons’.</p>
+                </div>`;
+            document.getElementById('stage').innerHTML = `<div class="flex flex-col items-center justify-center h-full"><div id="lattice-container" class="relative w-[500px] h-[220px] bg-slate-100 border-2 border-black overflow-hidden flex flex-col items-center justify-center p-0"><div class="flex">${renderCat(6)}</div><div class="flex">${renderCat(6)}</div><div class="flex">${renderCat(6)}</div></div></div>`;
+            const c = document.getElementById('lattice-container');
+            for(let i=0; i<25; i++) { const e = document.createElement('div'); e.className = 'delocalised-electron'; e.style.left = `${Math.random()*480}px`; e.style.top = `${Math.random()*200}px`; c.appendChild(e); animateD(e); }
+        }
+        function renderCat(n) { let r = ''; for(let i=0; i<n; i++) r += `<div class="metallic-cation">+</div>`; return r; }
+        function animateD(el) { let x=parseFloat(el.style.left), y=parseFloat(el.style.top), dx=(Math.random()-0.5)*5, dy=(Math.random()-0.5)*5; function move() { if(currentTab!==4) return; x+=dx; y+=dy; if(x<0||x>490)dx*=-1; if(y<0||y>210)dy*=-1; el.style.left=x+'px'; el.style.top=y+'px'; requestAnimationFrame(move); } requestAnimationFrame(move); }
+
+        function loadQuiz() { 
+            document.getElementById('stage').innerHTML = `<div class="flex flex-col items-center justify-center h-full"><h2 class="text-2xl font-bold mb-6 uppercase">Final Bonding Quiz</h2><button onclick="startQuiz()" class="chunky-button bg-lime w-64">Start Quiz</button></div>`; 
+        }
+
+        function startQuiz() { quizIdx=0; quizScore=0; showQuizQ(); }
+        function showQuizQ() { 
+            const q = quizQuestions[quizIdx]; 
+            document.getElementById('stage').innerHTML = `<div class="y2k-window w-[550px] mx-auto"><div class="y2k-header bg-lime text-sm">Question ${quizIdx+1}/6</div><div class="p-6"><p class="font-bold mb-6">${formatChem(q.q)}</p><div class="flex flex-col gap-3">${q.a.map((opt, i) => `<button onclick="handleQ(${i})" class="quiz-option-btn chunky-button text-left justify-start !h-auto py-3 px-4">${formatChem(opt)}</button>`).join('')}</div></div></div>`; 
+        }
+
+        function handleQ(i) { 
+            if (i===quizQuestions[quizIdx].correct) { 
+                quizScore++; quizIdx++; 
+                if (quizIdx<quizQuestions.length) {
+                    showAlert("Sparkling!", "That's correct! Next question.", true);
+                    showQuizQ(); 
+                } else {
+                    document.getElementById('stage').innerHTML = `<div class="text-center"><h2 class="text-3xl font-black mb-4 uppercase">Quiz Complete!</h2><div class="text-6xl text-lime font-black mb-6">${quizScore}/6</div><button onclick="changeTab(1)" class="chunky-button bg-yolk mx-auto">Restart Lesson</button></div>`;
+                }
+            } else {
+                showAlert("Incorrect", "That's not quite right. Try again!", false); 
+            }
+        }
+
+        function renderConfig(atom, v) { let cfg = [...atom.shells]; cfg[cfg.length-1] = v; if (v === 0) cfg.pop(); return cfg.join('.'); }
+        function showAlert(t, m, s) { 
+            document.getElementById('alert-title').innerText = t; 
+            document.getElementById('alert-msg').innerHTML = m; 
+            document.getElementById('modal-icon').innerHTML = s ? '<i data-lucide="sparkles" class="text-lime" size="48"></i>' : '<i data-lucide="info" class="text-diner" size="48"></i>'; 
+            document.getElementById('alert-overlay').style.display = 'flex'; 
+            lucide.createIcons(); 
+        }
+        function closeAlert() { document.getElementById('alert-overlay').style.display = 'none'; }
+        function triggerAssistant() { const hand = document.getElementById('assistant-hand'), txt = document.getElementById('hint-text'); hand.style.display = 'block'; setTimeout(() => hand.style.display = 'none', 4000); }
+
+        window.onload = init;
+    </script>
+</body>
+</html>
