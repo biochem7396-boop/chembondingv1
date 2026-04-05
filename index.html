@@ -169,13 +169,13 @@
 
         /* Covalent Stamp Bar */
         .stamp-bar {
-            position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%);
-            display: flex; gap: 20px; background: #fff; border: 2px solid black; padding: 10px 30px;
+            position: absolute; bottom: 10px; right: 10px;
+            display: flex; flex-direction: column; gap: 10px; background: #fff; border: 2px solid black; padding: 10px;
             box-shadow: 4px 4px 0 black; z-index: 100;
         }
         .stamp-item {
-            display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer;
-            padding: 5px 10px; border: 2px solid transparent;
+            display: flex; flex-direction: row; align-items: center; gap: 8px; cursor: pointer;
+            padding: 8px 12px; border: 2px solid transparent; width: 140px;
         }
         .stamp-item.active { border-color: var(--diner); background: #fff5f5; border-radius: 4px; }
         .stamp-label { font-size: 10px; font-weight: bold; text-transform: uppercase; }
@@ -282,14 +282,117 @@
         ];
 
         const covalentExamples = [
-            { id: 'h2', name: 'Hydrogen', formula: 'H2', components: [{symbol:'H', count: 2, pos: [{x:-42,y:0},{x:42,y:0}], shared: 1}], targetShared: 2, sharedSlots: [{x:0,y:-8,t:'dot'},{x:0,y:8,t:'cross'}] },
-            { id: 'cl2', name: 'Chlorine', formula: 'Cl2', components: [{symbol:'Cl', count: 2, pos: [{x:-72,y:0},{x:72,y:0}], shared: 1}], targetShared: 2, sharedSlots: [{x:0,y:-8,t:'dot'},{x:0,y:8,t:'cross'}] },
-            { id: 'o2', name: 'Oxygen', formula: 'O2', components: [{symbol:'O', count: 2, pos: [{x:-75,y:0},{x:75,y:0}], shared: 2}], targetShared: 4, sharedSlots: [{x:0,y:-16,t:'dot'},{x:0,y:16,t:'cross'},{x:0,y:-6,t:'dot'},{x:0,y:6,t:'cross'}] },
-            { id: 'n2', name: 'Nitrogen', formula: 'N2', components: [{symbol:'N', count: 2, pos: [{x:-75,y:0},{x:75,y:0}], shared: 3}], targetShared: 6, sharedSlots: [{x:0,y:-18,t:'dot'},{x:0,y:18,t:'cross'},{x:0,y:-6,t:'dot'},{x:0,y:6,t:'cross'},{x:0,y:30,t:'dot'},{x:0,y:-30,t:'cross'}] },
-            { id: 'h2o', name: 'Water', formula: 'H2O', components: [{symbol:'O', count:1, pos:[{x:0,y:15}], shared: 2}, {symbol:'H', count:2, pos:[{x:-70,y:-35},{x:70,y:-35}], shared: 1}], targetShared: 4 },
-            { id: 'co2', name: 'Carbon Dioxide', formula: 'CO2', components: [{symbol:'C', count:1, pos:[{x:0,y:0}], shared: 4}, {symbol:'O', count:2, pos:[{x:-95,y:0},{x:95,y:0}], shared: 2}], targetShared: 8 },
-            { id: 'nh3', name: 'Ammonia', formula: 'NH3', components: [{symbol:'N', count:1, pos:[{x:0,y:20}], shared: 3}, {symbol:'H', count:3, pos:[{x:-82,y:40},{x:82,y:40},{x:0,y:-65}], shared: 1}], targetShared: 6 },
-            { id: 'ch4', name: 'Methane', formula: 'CH4', components: [{symbol:'C', count:1, pos:[{x:0,y:0}], shared: 4}, {symbol:'H', count:4, pos:[{x:-85,y:0},{x:85,y:0},{x:0,y:-85},{x:0,y:85}], shared: 1}], targetShared: 8 }
+            { 
+                id: 'h2', name: 'Hydrogen', formula: 'H2', 
+                components: [{symbol:'H', count: 2, pos: [{x:-42,y:0},{x:42,y:0}], shared: 1}], 
+                targetShared: 2, 
+                targetSharedDots: 1, targetSharedCrosses: 1,
+                slots: [{x: 0, y: -10}, {x: 0, y: 10}],
+                sharedSlotIndices: [0, 1]
+            },
+            { 
+                id: 'cl2', name: 'Chlorine', formula: 'Cl2', 
+                components: [{symbol:'Cl', count: 2, pos: [{x:-72,y:0},{x:72,y:0}], shared: 1}], 
+                targetShared: 2, 
+                targetSharedDots: 1, targetSharedCrosses: 1,
+                slots: [
+                    {x: 0, y: -10}, {x: 0, y: 10},
+                    {x: -80, y: -88}, {x: -64, y: -88}, {x: -80, y: 88}, {x: -64, y: 88}, {x: -160, y: -8}, {x: -160, y: 8},
+                    {x: 80, y: -88}, {x: 64, y: -88}, {x: 80, y: 88}, {x: 64, y: 88}, {x: 160, y: -8}, {x: 160, y: 8}
+                ],
+                sharedSlotIndices: [0, 1]
+            },
+            { 
+                id: 'o2', name: 'Oxygen', formula: 'O2', 
+                components: [{symbol:'O', count: 2, pos: [{x:-75,y:0},{x:75,y:0}], shared: 2}], 
+                targetShared: 4, 
+                targetSharedDots: 2, targetSharedCrosses: 2,
+                slots: [
+                    {x: 0, y: -22}, {x: 0, y: -8}, {x: 0, y: 8}, {x: 0, y: 22},
+                    {x: -82, y: -88}, {x: -68, y: -88}, {x: -82, y: 88}, {x: -68, y: 88},
+                    {x: 82, y: -88}, {x: 68, y: -88}, {x: 82, y: 88}, {x: 68, y: 88}
+                ],
+                sharedSlotIndices: [0, 1, 2, 3]
+            },
+            { 
+                id: 'n2', name: 'Nitrogen', formula: 'N2', 
+                components: [{symbol:'N', count: 2, pos: [{x:-65,y:0},{x:65,y:0}], shared: 3}], 
+                targetShared: 6, 
+                targetSharedDots: 3, targetSharedCrosses: 3,
+                slots: [
+                    {x: 0, y: -30}, {x: 0, y: -18}, {x: 0, y: -6}, {x: 0, y: 6}, {x: 0, y: 18}, {x: 0, y: 30},
+                    {x: -155, y: -8}, {x: -155, y: 8},
+                    {x: 155, y: -8}, {x: 155, y: 8}
+                ],
+                sharedSlotIndices: [0, 1, 2, 3, 4, 5]
+            },
+            { 
+                id: 'h2o', name: 'Water', formula: 'H2O', 
+                components: [
+                    {symbol:'O', count:1, pos:[{x:0,y:0}]}, 
+                    {symbol:'H', count:2, pos:[{x:-85,y:65},{x:85,y:65}]}
+                ], 
+                targetShared: 4, 
+                targetSharedDots: 2, targetSharedCrosses: 2,
+                slots: [
+                    // Shared pair 1 (O-H Left) - Shifted down by 10px to center
+                    {x: -38, y: 41}, {x: -47, y: 36},
+                    // Shared pair 2 (O-H Right) - Shifted down by 10px to center
+                    {x: 38, y: 41}, {x: 47, y: 36},
+                    // Oxygen lone pairs - Grouped pairs (paired leaning)
+                    {x: -16, y: -89}, {x: -30, y: -84}, // Left pair
+                    {x: 16, y: -89}, {x: 30, y: -84}   // Right pair
+                ],
+                sharedSlotIndices: [0, 1, 2, 3]
+            },
+            { 
+                id: 'co2', name: 'Carbon Dioxide', formula: 'CO2', 
+                components: [
+                    {symbol:'C', count:1, pos:[{x:0,y:0}]}, 
+                    {symbol:'O', count:2, pos:[{x:-130,y:0},{x:130,y:0}]}
+                ], 
+                targetShared: 8, 
+                targetSharedDots: 4, targetSharedCrosses: 4,
+                slots: [
+                    {x: -65, y: -22}, {x: -65, y: -8}, {x: -65, y: 8}, {x: -65, y: 22},
+                    {x: 65, y: -22}, {x: 65, y: -8}, {x: 65, y: 8}, {x: 65, y: 22},
+                    {x: -138, y: -88}, {x: -122, y: -88}, {x: -138, y: 88}, {x: -122, y: 88},
+                    {x: 138, y: -88}, {x: 122, y: -88}, {x: 138, y: 88}, {x: 122, y: 88}
+                ],
+                sharedSlotIndices: [0, 1, 2, 3, 4, 5, 6, 7]
+            },
+            { 
+                id: 'nh3', name: 'Ammonia', formula: 'NH3', 
+                components: [
+                    {symbol:'N', count:1, pos:[{x:0,y:0}]}, 
+                    {symbol:'H', count:3, pos:[{x:-115,y:0},{x:115,y:0},{x:0,y:115}]}
+                ], 
+                targetShared: 6, 
+                targetSharedDots: 3, targetSharedCrosses: 3,
+                slots: [
+                    {x: -12, y: -89}, {x: 12, y: -89}, // Lone pair N (Top)
+                    {x: -67, y: -8}, {x: -67, y: 8}, // Shared pair 1
+                    {x: 67, y: -8}, {x: 67, y: 8},   // Shared pair 2
+                    {x: -8, y: 67}, {x: 8, y: 67}    // Shared pair 3
+                ],
+                sharedSlotIndices: [2, 3, 4, 5, 6, 7]
+            },
+            { 
+                id: 'ch4', name: 'Methane', formula: 'CH4', 
+                components: [
+                    {symbol:'C', count:1, pos:[{x:0,y:0}]}, 
+                    {symbol:'H', count:4, pos:[{x:-115,y:0},{x:115,y:0},{x:0,y:-115},{x:0,y:115}]}
+                ], 
+                targetShared: 8, 
+                targetSharedDots: 4, targetSharedCrosses: 4,
+                slots: [
+                    {x: -67, y: -8}, {x: -67, y: 8}, // Shared pair 1
+                    {x: 67, y: -8}, {x: 67, y: 8},   // Shared pair 2
+                    {x: -8, y: -67}, {x: 8, y: -67}, // Shared pair 3
+                    {x: -8, y: 67}, {x: 8, y: 67}    // Shared pair 4
+                ],
+                sharedSlotIndices: [0, 1, 2, 3, 4, 5, 6, 7]
+            }
         ];
 
         const quizQuestions = [
@@ -306,7 +409,7 @@
             2: ["I can draw ‘dot-and-cross’ diagrams to show the formation of ionic bonds.", "I can write the chemical formula for simple ionic compounds."],
             3: ["I can describe the formation of a covalent bond as the sharing of a pair of electrons."],
             4: ["I can describe metals as a lattice of positive ions surrounded by a ‘sea’ of delocalised electrons."],
-            5: []
+            5: ["I have mastered all bonding concepts through the final assessment."]
         };
 
         let ionState = { atom: 'Na', valence: 1, charge: 0, ionNameInput: "" };
@@ -316,7 +419,6 @@
 
         function formatChem(t) { 
             if (!t) return "";
-            // Special regex to avoid matching inside words like "Aluminium"
             return t.replace(/Al(?![a-z])/g, 'A<span class="chem-l">l</span>')
                     .replace(/Cl(?![a-z])/g, 'C<span class="chem-l">l</span>')
                     .replace(/(\d+)/g, '<sub>$1</sub>'); 
@@ -393,7 +495,7 @@
 
         function checkIonName() { 
             const atom = atoms[ionState.atom], nIn = document.getElementById('ion-name-input').value.trim().toLowerCase(), tN = (atom.ionName || atom.name).toLowerCase() + " ion"; 
-            if (nIn === tN) showAlert("Correct Name", `Yes! ${formatChem(atom.name)} ion.`, true); 
+            if (nIn === tN) showAlert("Correct Name", `Yes. ${formatChem(atom.ionName || atom.name)} ion.`, true); 
             else {
                 let hint = "Check spelling.";
                 if (atom.type === 'non-metal') hint = `Hint: Non-metal anions usually end with the suffix <b>'–ide'</b> (e.g., oxygen ion is called oxide).`;
@@ -484,7 +586,7 @@
         function selectCovalentExample(id) {
             const ex = covalentExamples.find(e => e.id === id);
             covalentSim.example = ex; covalentSim.step = 1; covalentSim.placedElectrons = []; covalentSim.currentStamp = null; covalentSim.step1AtomIdx = 0;
-            renderCovalentStage(); updateCovalentData();
+            loadCovalentBonding();
         }
 
         function renderCovalentStage() {
@@ -492,24 +594,25 @@
             stage.innerHTML = '';
             
             const prompt = document.createElement('div');
-            prompt.className = "absolute top-4 w-full flex flex-col items-center z-50 pointer-events-none";
+            prompt.className = "absolute top-4 right-4 w-72 flex flex-col z-50 pointer-events-none";
             const currentAtom = getStep1Atom();
             const target = getStep1Target(currentAtom);
 
             if (covalentSim.step === 1) {
-                prompt.innerHTML = `<div class="bg-white/95 border-2 border-black p-3 text-center shadow-md pointer-events-auto w-[80%]"><p class="text-sm font-bold mb-2">1. How many electron(s) does ${formatChem(currentAtom.symbol)} need to attain a noble gas electronic configuration?</p><div class="flex gap-2 justify-center"><input type="number" id="cov-step1-input" class="border-2 border-black w-16 text-center font-bold" placeholder="?"><button onclick="checkCovalentStep1()" class="chunky-button !h-8 !px-3 bg-lime text-xs">Verify</button></div></div>`;
+                prompt.innerHTML = `<div class="bg-white/95 border-2 border-black p-3 text-center shadow-md pointer-events-auto w-full"><p class="text-sm font-bold mb-2">1. How many electron(s) does ${formatChem(currentAtom.symbol)} need to attain a noble gas configuration?</p><div class="flex gap-2 justify-center"><input type="number" id="cov-step1-input" class="border-2 border-black w-16 text-center font-bold" placeholder="?"><button onclick="checkCovalentStep1()" class="chunky-button !h-8 !px-3 bg-lime text-xs">Verify</button></div></div>`;
             } else {
                 let msg = "";
                 if (covalentSim.step === 2) msg = "2. Stamp electrons into the overlapped region(s).";
                 else if (covalentSim.step === 3) msg = "3. Add the remaining valence electrons into the outer shell.";
-                else msg = "4. Check if each atom has attained a noble gas configuration, then press 'Check Diagram'.";
-                prompt.innerHTML = `<div class="bg-white/95 border-2 border-black p-4 text-center shadow-md pointer-events-auto w-[80%] font-bold text-sm text-diner">${msg}</div>`;
+                else msg = "4. Verify each atom's configuration, then press 'Check Diagram'.";
+                prompt.innerHTML = `<div class="bg-white/95 border-2 border-black p-4 text-center shadow-md pointer-events-auto w-full font-bold text-sm text-diner">${msg}</div>`;
             }
             stage.appendChild(prompt);
 
             const skeleton = document.createElement('div');
             skeleton.id = "covalent-skeleton";
-            skeleton.className = `relative w-full h-full flex items-center justify-center ${covalentSim.currentStamp ? 'stamp-cursor-' + covalentSim.currentStamp : ''}`;
+            skeleton.className = `relative w-full h-full flex items-center justify-center transition-transform ${covalentSim.currentStamp ? 'stamp-cursor-' + covalentSim.currentStamp : ''}`;
+            skeleton.style.transform = "translateX(-80px)"; 
             skeleton.onclick = (e) => handleCovalentClick(e);
             stage.appendChild(skeleton);
 
@@ -548,37 +651,52 @@
             if (!covalentSim.currentStamp) return;
             const rect = e.currentTarget.getBoundingClientRect();
             const rawX = e.clientX - rect.left, rawY = e.clientY - rect.top;
-            const cx = rect.width/2, cy = rect.height/2;
+            const cx = rect.width / 2, cy = rect.height / 2;
             
-            let bestX = rawX, bestY = rawY;
-            let minDist = 35;
             const ex = covalentSim.example;
+            let snappedX = null, snappedY = null;
+            let minDist = 70; 
 
-            if (ex.sharedSlots) {
-                ex.sharedSlots.forEach(slot => {
+            if (ex.slots && ex.slots.length > 0) {
+                let bestD = minDist;
+                ex.slots.forEach(slot => {
                     const sx = cx + slot.x, sy = cy + slot.y;
                     const d = Math.sqrt(Math.pow(rawX - sx, 2) + Math.pow(rawY - sy, 2));
-                    if (d < minDist && !isSlotTaken(sx, sy)) { minDist = d; bestX = sx; bestY = sy; }
-                });
-            }
-
-            ex.components.forEach(comp => {
-                comp.pos.forEach(p => {
-                    const ax = cx + p.x, ay = cy + p.y;
-                    const rad = comp.symbol === 'H' ? 60 : 90;
-                    for (let angle = 0; angle < Math.PI * 2; angle += Math.PI/4) {
-                        const sx = ax + Math.cos(angle) * rad, sy = ay + Math.sin(angle) * rad;
-                        const d = Math.sqrt(Math.pow(rawX - sx, 2) + Math.pow(rawY - sy, 2));
-                        if (d < minDist && !isSlotTaken(sx, sy)) { minDist = d; bestX = sx; bestY = sy; }
+                    if (d < bestD && !isSlotTaken(sx, sy)) {
+                        bestD = d;
+                        snappedX = sx;
+                        snappedY = sy;
                     }
                 });
-            });
+            } else {
+                const sharedSlots = [{x:0,y:-8},{x:0,y:8},{x:0,y:-20},{x:0,y:20}];
+                sharedSlots.forEach(slot => {
+                    const sx = cx + slot.x, sy = cy + slot.y;
+                    const d = Math.sqrt(Math.pow(rawX - sx, 2) + Math.pow(rawY - sy, 2));
+                    if (d < 50 && !isSlotTaken(sx, sy)) { snappedX = sx; snappedY = sy; }
+                });
+                if (!snappedX) {
+                    ex.components.forEach(comp => {
+                        comp.pos.forEach(p => {
+                            const ax = cx + p.x, ay = cy + p.y;
+                            const rad = comp.symbol === 'H' ? 60 : 90;
+                            for (let angle = 0; angle < Math.PI * 2; angle += Math.PI/4) {
+                                const sx = ax + Math.cos(angle) * rad, sy = ay + Math.sin(angle) * rad;
+                                const d = Math.sqrt(Math.pow(rawX - sx, 2) + Math.pow(rawY - sy, 2));
+                                if (d < 70 && !isSlotTaken(sx, sy)) { snappedX = sx; snappedY = sy; }
+                            }
+                        });
+                    });
+                }
+            }
 
-            covalentSim.placedElectrons.push({ id: Math.random(), type: covalentSim.currentStamp, x: bestX, y: bestY });
+            if (!snappedX) return;
+
+            covalentSim.placedElectrons.push({ id: Math.random(), type: covalentSim.currentStamp, x: snappedX, y: snappedY });
             
-            const totalInOverlap = covalentSim.placedElectrons.filter(pe => Math.sqrt(Math.pow(pe.x-cx,2) + Math.pow(pe.y-cy,2)) < 65).length;
-            if (covalentSim.step === 2 && totalInOverlap >= ex.targetShared) {
-                if (ex.id === 'h2') covalentSim.step = 4;
+            const sharedStats = getSharedElectronStats();
+            if (covalentSim.step === 2 && sharedStats.total >= ex.targetShared) {
+                if (getTotalValence() === ex.targetShared) covalentSim.step = 4;
                 else covalentSim.step = 3;
             } else if (covalentSim.step === 3 && covalentSim.placedElectrons.length >= getTotalValence()) {
                 covalentSim.step = 4;
@@ -586,9 +704,30 @@
             renderCovalentStage();
         }
 
+        function getSharedElectronStats() {
+            const ex = covalentSim.example;
+            const rect = document.getElementById('covalent-skeleton').getBoundingClientRect();
+            const cx = rect.width / 2, cy = rect.height / 2;
+            let dots = 0, crosses = 0, total = 0;
+            covalentSim.placedElectrons.forEach(pe => {
+                const slotIdx = ex.slots.findIndex(s => Math.sqrt(Math.pow(pe.x - (cx + s.x), 2) + Math.pow(pe.y - (cy + s.y), 2)) < 30); 
+                if (slotIdx !== -1 && ex.sharedSlotIndices.includes(slotIdx)) {
+                    total++;
+                    if (pe.type === 'dot') dots++;
+                    else crosses++;
+                }
+            });
+            return { dots, crosses, total };
+        }
+
         function isSlotTaken(x, y) { return covalentSim.placedElectrons.some(e => Math.sqrt(Math.pow(e.x-x,2) + Math.pow(e.y-y,2)) < 10); }
+
         function getStep1Atom() {
-            const ex = covalentSim.example, h = ex.components.find(c => c.symbol === 'H'), o = ex.components.find(c => c.symbol !== 'H');
+            const ex = covalentSim.example;
+            if (ex.id === 'co2') {
+                return (covalentSim.step1AtomIdx === 0) ? atoms['O'] : atoms['C'];
+            }
+            const h = ex.components.find(c => c.symbol === 'H'), o = ex.components.find(c => c.symbol !== 'H');
             if (h && covalentSim.step1AtomIdx === 0) return atoms['H'];
             return atoms[o ? o.symbol : ex.components[0].symbol];
         }
@@ -598,8 +737,16 @@
             const input = parseInt(document.getElementById('cov-step1-input').value), atom = getStep1Atom(), target = getStep1Target(atom);
             if (input === target) {
                 const ex = covalentSim.example, hasSecond = ex.components.length > 1 && covalentSim.step1AtomIdx === 0;
-                if (hasSecond) { covalentSim.step1AtomIdx = 1; showAlert("Correct!", `Correct. ${formatChem(atom.symbol)} needs ${target} more electron(s). Now, how many does ${formatChem(getStep1Atom().symbol)} need?`, true); renderCovalentStage(); }
-                else { covalentSim.step = 2; showAlert("Step 1 Complete!", `Correct. ${formatChem(atom.symbol)} needs ${target} more electron(s). Now, stamp that amount into the overlapped region(s).`, true); renderCovalentStage(); }
+                if (hasSecond) { 
+                    covalentSim.step1AtomIdx = 1; 
+                    showAlert("Correct!", `Correct. ${formatChem(atom.symbol)} needs ${target} more electron(s). Now, how many does ${formatChem(getStep1Atom().symbol)} need?`, true); 
+                    renderCovalentStage(); 
+                }
+                else { 
+                    covalentSim.step = 2; 
+                    showAlert("Step 1 Complete!", `Correct. ${formatChem(atom.symbol)} needs ${target} more electron(s). Now, stamp that amount into the overlapped region(s).`, true); 
+                    renderCovalentStage(); 
+                }
             } else showAlert("Try Again", `Look at the valence shell for ${formatChem(atom.symbol)}.`, false);
         }
 
@@ -612,13 +759,21 @@
         }
 
         function checkCovalentDiagram() {
-            const ex = covalentSim.example, total = covalentSim.placedElectrons.length, target = getTotalValence();
-            if (total !== target) return showAlert("Electron Count", `You have placed ${total} electrons, but this molecule needs ${target} in total.`, false);
-            const rect = document.getElementById('covalent-skeleton').getBoundingClientRect();
-            const cx = rect.width/2, cy = rect.height/2;
-            const shared = covalentSim.placedElectrons.filter(pe => Math.sqrt(Math.pow(pe.x-cx,2) + Math.pow(pe.y-cy,2)) < 65).length;
-            if (shared >= ex.targetShared) showAlert("Perfect!", `Noble gas configuration attained for all atoms in ${formatChem(ex.formula)}!`, true);
-            else showAlert("Check Shared Area", "Ensure the correct number of shared pairs are in the overlapped regions.", false);
+            const ex = covalentSim.example, totalPlaced = covalentSim.placedElectrons.length, targetTotal = getTotalValence();
+            if (totalPlaced !== targetTotal) return showAlert("Electron Count", `You have placed ${totalPlaced} electrons, but this molecule needs ${targetTotal} in total.`, false);
+            
+            const shared = getSharedElectronStats();
+            
+            // Validate dot-and-cross arrangement in shared area
+            if (shared.total >= ex.targetShared) {
+                if (shared.dots === ex.targetSharedDots && shared.crosses === ex.targetSharedCrosses) {
+                    showAlert("Perfect!", `Stable covalent bonds formed for ${formatChem(ex.formula)}! The electron arrangement is correct.`, true);
+                } else {
+                    showAlert("Arrangement Error", `The total number of shared electrons is correct (${shared.total}), but the ratio of dots and crosses is wrong. Check which atoms contribute dots and which contribute crosses!`, false);
+                }
+            } else {
+                showAlert("Check Shared Area", "Ensure the correct number of shared pairs are in the overlapped regions.", false);
+            }
         }
 
         function loadMetallicBonding() {
@@ -637,26 +792,32 @@
         function animateD(el) { let x=parseFloat(el.style.left), y=parseFloat(el.style.top), dx=(Math.random()-0.5)*5, dy=(Math.random()-0.5)*5; function move() { if(currentTab!==4) return; x+=dx; y+=dy; if(x<0||x>490)dx*=-1; if(y<0||y>210)dy*=-1; el.style.left=x+'px'; el.style.top=y+'px'; requestAnimationFrame(move); } requestAnimationFrame(move); }
 
         function loadQuiz() { 
-            document.getElementById('stage').innerHTML = `<div class="flex flex-col items-center justify-center h-full"><h2 class="text-2xl font-bold mb-6 uppercase">Final Bonding Quiz</h2><button onclick="startQuiz()" class="chunky-button bg-lime w-64">Start Quiz</button></div>`; 
+            document.getElementById('data-display').innerHTML = '';
+            document.getElementById('stage').innerHTML = `<div class="flex flex-col items-center justify-center h-full"><h2 class="text-2xl font-bold mb-6 uppercase font-['Comfortaa'] text-center">Chemical Bonding<br>Final Assessment</h2><button onclick="startQuiz()" class="chunky-button bg-lime w-64">Start Quiz</button></div>`; 
         }
 
         function startQuiz() { quizIdx=0; quizScore=0; showQuizQ(); }
         function showQuizQ() { 
             const q = quizQuestions[quizIdx]; 
-            document.getElementById('stage').innerHTML = `<div class="y2k-window w-[550px] mx-auto"><div class="y2k-header bg-lime text-sm">Question ${quizIdx+1}/6</div><div class="p-6"><p class="font-bold mb-6">${formatChem(q.q)}</p><div class="flex flex-col gap-3">${q.a.map((opt, i) => `<button onclick="handleQ(${i})" class="quiz-option-btn chunky-button text-left justify-start !h-auto py-3 px-4">${formatChem(opt)}</button>`).join('')}</div></div></div>`; 
+            const stepText = `Question ${quizIdx+1} / 6`;
+            document.getElementById('stage').innerHTML = `<div class="y2k-window w-[550px] mx-auto"><div class="y2k-header bg-lime text-sm" id="quiz-step-header">${stepText}</div><div class="p-6"><p class="font-bold mb-6">${formatChem(q.q)}</p><div class="flex flex-col gap-3">${q.a.map((opt, i) => `<button onclick="handleQ(${i})" class="quiz-option-btn chunky-button text-left justify-start !h-auto py-3 px-4">${formatChem(opt)}</button>`).join('')}</div></div></div>`; 
         }
 
         function handleQ(i) { 
             if (i===quizQuestions[quizIdx].correct) { 
                 quizScore++; quizIdx++; 
                 if (quizIdx<quizQuestions.length) {
-                    showAlert("Sparkling!", "That's correct! Next question.", true);
+                    showAlert("Sparkling!", "That's correct! Moving to the next challenge.", true);
                     showQuizQ(); 
                 } else {
-                    document.getElementById('stage').innerHTML = `<div class="text-center"><h2 class="text-3xl font-black mb-4 uppercase">Quiz Complete!</h2><div class="text-6xl text-lime font-black mb-6">${quizScore}/6</div><button onclick="changeTab(1)" class="chunky-button bg-yolk mx-auto">Restart Lesson</button></div>`;
+                    document.getElementById('stage').innerHTML = `<div class="text-center"><h2 class="text-3xl font-black mb-4 uppercase">Assessment Complete!</h2><div class="text-6xl text-lime font-black mb-6">${quizScore}/6</div><button onclick="changeTab(1)" class="chunky-button bg-yolk mx-auto">Restart Simulation</button></div>`;
                 }
             } else {
-                showAlert("Incorrect", "That's not quite right. Try again!", false); 
+                let hint = "Think about the definitions we reviewed in the earlier tabs.";
+                if (quizIdx === 0) hint = "Hint: Review how the number of valence electrons determines the charge of the ion.";
+                if (quizIdx === 1) hint = "Hint: Non-metal ions have specific naming conventions.";
+                if (quizIdx === 3) hint = "Hint: Cross-multiply the charges to find the ratio of ions.";
+                showAlert("Keep Trying!", hint, false); 
             }
         }
 
@@ -669,7 +830,46 @@
             lucide.createIcons(); 
         }
         function closeAlert() { document.getElementById('alert-overlay').style.display = 'none'; }
-        function triggerAssistant() { const hand = document.getElementById('assistant-hand'), txt = document.getElementById('hint-text'); hand.style.display = 'block'; setTimeout(() => hand.style.display = 'none', 4000); }
+
+        function triggerAssistant() {
+            const hand = document.getElementById('assistant-hand');
+            const txt = document.getElementById('hint-text');
+            let target = null;
+            let hint = "";
+
+            if (currentTab === 1) {
+                target = document.querySelector('#stage button'); // Point to first atom button
+                hint = "Select an element to study, then adjust its electrons and charge to form a stable ion!";
+            } else if (currentTab === 2) {
+                target = document.querySelector('.draggable-electron');
+                if (!target) target = document.querySelector('#stage button'); // Fallback to 'Add' button
+                hint = "Drag valence electrons from the Metal to the Non-Metal shell until both are full!";
+            } else if (currentTab === 3) {
+                if (covalentSim.step === 1) {
+                    target = document.getElementById('cov-step1-input');
+                    hint = "Calculate how many more electrons are needed to reach a stable full outer shell!";
+                } else {
+                    target = document.querySelector('.stamp-item');
+                    hint = "Pick a dot or cross stamp, then click the overlapped areas or shells to place electrons!";
+                }
+            } else if (currentTab === 4) {
+                target = document.getElementById('lattice-container');
+                hint = "Observe the sea of mobile delocalised electrons flowing through the positive metal ions!";
+            } else if (currentTab === 5) {
+                target = document.querySelector('#stage button');
+                hint = "Answer the assessment questions to confirm your understanding of bonding types!";
+            }
+
+            if (target) {
+                const rect = target.getBoundingClientRect();
+                hand.style.display = 'block';
+                // Center hand pointer on target
+                hand.style.left = (rect.left + rect.width / 2 - 20) + "px";
+                hand.style.top = (rect.top + rect.height / 2 - 20) + "px";
+                txt.innerText = hint;
+                setTimeout(() => { hand.style.display = 'none'; }, 5000);
+            }
+        }
 
         window.onload = init;
     </script>
